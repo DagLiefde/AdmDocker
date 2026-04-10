@@ -7,7 +7,8 @@ WARNING_DAYS=10
 if [ -n "$USER" ] && [ "$USER" != "root" ]; then
     # chage -l outputs something like:
     # Password expires                                : May 15, 2026
-    EXP_DATA=$(chage -l "$USER" | grep "Password expires" | awk -F: '{print $2}')
+    # Se usa env LC_ALL=C para asegurar que la salida nunca se rompa si el idioma del OS cambia.
+    EXP_DATA=$(env LC_ALL=C chage -l "$USER" | grep "Password expires" | awk -F: '{print $2}')
     
     # Check if string does not contain "never"
     if [[ ! "$EXP_DATA" =~ "never" ]]; then

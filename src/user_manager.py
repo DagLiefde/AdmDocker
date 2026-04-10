@@ -47,7 +47,6 @@ class UserManager:
                       error_msg=f"Failed to create user {username}")
         
         # Set default password
-        import pty
         chpasswd_cmd = ["chpasswd"]
         try:
             proc = subprocess.Popen(chpasswd_cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -104,6 +103,15 @@ class UserManager:
         self._run_cmd(["userdel", "-r", username],
                       success_msg=f"User {username} has been deleted.",
                       error_msg=f"Failed to delete user {username}")
+
+        # Clean up any leftover sudoers file
+        sudoers_file = f"/etc/sudoers.d/{username}_lab"
+        try:
+            if os.path.exists(sudoers_file):
+                os.remove(sudoers_file)
+                logger.info(f"Removed sudoers file for {username}.")
+        except Exception as e:
+            logger.warning(f"Could not remove sudoers file for {username}: {e}")
 
     def grant_privileges(self, username: str):
         """

@@ -10,7 +10,8 @@ def validate_password(password: str) -> bool:
     - At least one special character.
     - At least one uppercase letter.
     """
-    if " " in password:
+    # Se utiliza regex para atrapar cualquier tipo de espacio en blanco (espacio, tab, newline)
+    if re.search(r'\s', password):
         raise PasswordValidationError("Password cannot contain whitespace.")
     
     if not any(char.isupper() for char in password):
